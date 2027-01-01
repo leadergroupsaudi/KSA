@@ -169,9 +169,16 @@ def make_custom_fields():
 	create_custom_fields(custom_fields, ignore_validate=True, update=True)
 
 
+def mark_new_company(doc, method=None):
+	"""after_insert: flag this Company doc so KSA setup in on_update runs only for new companies."""
+	doc.flags.ksa_new_company = True
+
 def create_company_settings(doc,method=None):
+	if not doc.flags.get("ksa_new_company"):
+		return
 	update_regional_tax_settings(doc.country,doc.name)
 
 def update_regional_tax_settings(country, company):
-	if country == 'Saudi Arabia':
+	# on_update fires on every save, create the setting only once per company
+	if country == 'Saudi Arabia' and not frappe.db.exists("KSA VAT Setting", company):
 		create_ksa_vat_setting(company)

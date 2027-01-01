@@ -105,7 +105,11 @@ after_install = "ksa.saudi_arabia.setup.setup"
 doc_events = {
 	"Company": {
                 "on_trash": ["ksa.saudi_arabia.utils.delete_vat_settings_for_company"],
-                "after_insert": ["ksa.saudi_arabia.wizard.operations.setup_tax_templates.setup_templates",
+                # Flag the company as new on insert; the KSA setup below runs in on_update only for
+                # new companies. on_update (not after_insert) because the chart of accounts is created
+                # in Company.on_update and the tax templates / VAT setting need its root accounts.
+                "after_insert": ["ksa.saudi_arabia.setup.mark_new_company"],
+                "on_update": ["ksa.saudi_arabia.wizard.operations.setup_tax_templates.setup_templates",
                               "ksa.saudi_arabia.setup.create_company_settings"]
         },
         "Sales Invoice": {
